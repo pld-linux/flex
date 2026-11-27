@@ -176,8 +176,8 @@ rm -rf $RPM_BUILD_ROOT
 %defattr(644,root,root,755)
 %doc AUTHORS COPYING NEWS README.md THANKS
 %attr(755,root,root) %{_bindir}/flex
-%{_bindir}/flex++
-%{_bindir}/lex
+%attr(755,root,root) %{_bindir}/flex++
+%attr(755,root,root) %{_bindir}/lex
 %{_mandir}/man1/flex.1*
 %{_mandir}/man1/flex++.1*
 %{_mandir}/man1/lex.1*
