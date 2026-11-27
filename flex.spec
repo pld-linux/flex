@@ -4,6 +4,10 @@
 #	  so it would require large cleanup of other projects;
 #	- when some code wants yywrap(), but no main(), using shared libfl is NOT POSSIBLE.
 #	Thus, shared libfl would be of little use.
+#
+# Conditional build:
+%bcond_without	tests	# build without tests
+#
 Summary:	GNU fast lexical analyzer generator
 Summary(de.UTF-8):	GNU - schneller lexikalischer Analysegenerator
 Summary(es.UTF-8):	Generador rápido de analizadores léxicos de la GNU
@@ -14,36 +18,21 @@ Summary(ru.UTF-8):	Быстрый генератор лексических ан
 Summary(tr.UTF-8):	GNU sözdizim çözümleyici
 Summary(uk.UTF-8):	Швидкий генератор лексичних аналізаторів GNU
 Name:		flex
-Version:	2.6.4
-Release:	2
+Version:	2.7.11
+Release:	1
 License:	BSD-like
 Group:		Development/Tools
 #Source0Download: https://github.com/westes/flex/releases
-# TODO: when upgrading, switch to
-#Source0:	https://github.com/westes/flex/releases/download/v%{version}/%{name}-%{version}.tar.lz
-Source0:	https://github.com/westes/flex/archive/v%{version}/%{name}-%{version}.tar.gz
-# Source0-md5:	96828d1e36d18545b71a027caa6478dd
+Source0:	https://github.com/westes/flex/releases/download/v%{version}/%{name}-%{version}.tar.gz
+# Source0-md5:	5a8c813c08de6879fb110c2251f0fd2a
 Source1:	http://www.mif.pg.gda.pl/homepages/ankry/man-PLD/%{name}-non-english-man-pages.tar.bz2
 # Source1-md5:	fd79ee2834b290e74c626f0bbfc8942f
 Patch0:		%{name}-info.patch
-Patch1:		%{name}-build.patch
-Patch2:		%{name}-rh1389575.patch
 URL:		https://github.com/westes/flex
-BuildRequires:	autoconf >= 2.54
-BuildRequires:	automake >= 1:1.14.1
-BuildRequires:	bison
-# to rebuild scan.c from scan.l (m4-quotes patch)
-#BuildRequires:	flex
-BuildRequires:	gettext-tools >= 0.19
-BuildRequires:	help2man
-BuildRequires:	libtool >= 2:2
-# to rebuild skel.c from patched flex.skl
+%{?with_tests:BuildRequires:	bison}
 BuildRequires:	m4
 BuildRequires:	tar >= 1:1.22
 BuildRequires:	texinfo
-BuildRequires:	texinfo-texi2dvi
-BuildRequires:	texlive-fonts-cmsuper
-BuildRequires:	texlive-pdftex
 BuildRequires:	util-linux
 BuildRequires:	xz
 Requires:	m4
@@ -137,23 +126,14 @@ Przykłady dla fleksa.
 %prep
 %setup -q
 %patch -P0 -p1
-%patch -P1 -p1
-%patch -P2 -p1
-
-# force regeneration (just in case make didn't want to)
-%{__rm} -f src/skel.c
 
 %build
-%{__gettextize}
-%{__libtoolize}
-%{__aclocal} -I m4
-%{__autoconf}
-%{__autoheader}
-%{__automake}
 %configure \
 	--disable-shared
 
 %{__make}
+
+%{?with_tests:%{__make} check}
 
 %install
 rm -rf $RPM_BUILD_ROOT
@@ -175,6 +155,9 @@ rm -f $RPM_BUILD_ROOT%{_infodir}/dir
 
 cp -a examples/* $RPM_BUILD_ROOT%{_examplesdir}/%{name}-%{version}
 
+# docs are packaged with %doc
+%{__rm} -r $RPM_BUILD_ROOT%{_docdir}/%{name}
+
 # no external dependencies
 %{__rm} $RPM_BUILD_ROOT%{_libdir}/lib*.la
 
@@ -193,8 +176,8 @@ rm -rf $RPM_BUILD_ROOT
 %defattr(644,root,root,755)
 %doc AUTHORS COPYING NEWS README.md THANKS
 %attr(755,root,root) %{_bindir}/flex
-%attr(755,root,root) %{_bindir}/flex++
-%attr(755,root,root) %{_bindir}/lex
+%{_bindir}/flex++
+%{_bindir}/lex
 %{_mandir}/man1/flex.1*
 %{_mandir}/man1/flex++.1*
 %{_mandir}/man1/lex.1*
@@ -203,6 +186,7 @@ rm -rf $RPM_BUILD_ROOT
 %lang(pl) %{_mandir}/pl/man1/*
 %{_infodir}/flex.info*
 %{_libdir}/libfl.a
+%{_pkgconfigdir}/libfl.pc
 %{_includedir}/FlexLexer.h
 
 %if 0
